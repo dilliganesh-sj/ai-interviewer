@@ -14,6 +14,7 @@ from landing import render_landing
 
 st.set_page_config(
     page_title="AI Interviewer",
+    page_icon="💬",
     layout="centered",
 )
 
@@ -35,156 +36,144 @@ if (
     render_login()
     st.stop()
 
-PRIYA_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
-<circle cx="48" cy="48" r="48" fill="url(#pg)"/>
-<text x="48" y="62" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="42"
-      font-weight="800" fill="#fff">P</text>
-</svg>"""
-USER_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-<circle cx="48" cy="48" r="48" fill="#eff6ff"/>
-<circle cx="48" cy="34" r="14" fill="none" stroke="#2563eb" stroke-width="5"/>
-<path d="M20 82c2-16 13-25 28-25s26 9 28 25" fill="none"
-      stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
-</svg>"""
-
-
 def apply_dashboard_styles():
-    # One product, one look: the landing page's white, blue and Manrope,
-    # with the interview framed as a single centred chat card.
-    st.markdown(
-        """
+    # Keep all interview presentation colors in this shared theme block.
+    dashboard_styles = """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-        :root { --blue: #2563eb; --blue-dark: #1d4ed8; --navy: #0f172a; --slate: #64748b;
-                --line: #e2e8f0; --soft: #f8fbff; --card-w: 600px; --gutter: 28px; }
-        html, body, [class*="st-"], button, input, textarea { font-family: "Manrope", Arial, sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600&display=swap');
+        :root {
+          --bg:#F6FBF8; --panel:#E7F5EE; --border:#CFE3D8; --ink:#0F172A; --muted:#475569;
+          --on-primary:#FFFFFF; --primary:#047857; --primary-hover:#065F46; --primary-soft:#D9F0E4;
+          --accent:#F59E0B; --accent-soft:#FEF3C7; --accent-text:#B45309;
+          --radius:14px; --radius-sm:10px;
+          --shadow:0 1px 2px rgba(15,23,42,0.04),0 8px 24px rgba(15,23,42,0.06);
+          --ring:0 0 0 3px rgba(4,120,87,0.28); --ease:220ms ease;
+          --font-heading:'Plus Jakarta Sans',system-ui,sans-serif;
+          --font-body:'Inter',system-ui,sans-serif;
+          --card-w:600px; --gutter:28px;
+        }
+        html, body, [class*="st-"], button, input, textarea { font-family:var(--font-body); }
+        h1,h2,h3 { font-family:var(--font-heading); font-weight:600; }
         [data-testid="stIconMaterial"], span[class*="material-symbols"], .material-symbols-rounded { font-family: "Material Symbols Rounded" !important; }
         [data-testid="stAppViewContainer"] {
-            color: var(--navy);
-            background:
-                radial-gradient(760px 420px at 50% -8%, #dbeafe 0%, rgba(219,234,254,0) 70%),
-                linear-gradient(180deg, #f3f7fd 0%, #eaf0f9 100%);
+            color:var(--ink);
+            background:var(--bg);
         }
         [data-testid="stSidebar"] { display: none; }
-        [data-testid="stHeader"] { background: transparent; }
+        [data-testid="stHeader"] { background: transparent; height:0; min-height:0; }
         [data-testid="stToolbar"], [data-testid="stStatusWidget"], [data-testid="stDecoration"], [data-testid="stAppDeployButton"] { display: none !important; }
         [data-testid="stMainBlockContainer"] {
             position: relative; max-width: var(--card-w); margin: var(--gutter) auto 0;
-            min-height: calc(100vh - var(--gutter) - 112px); padding: 0 22px 1.2rem;
-            border-radius: 20px 20px 0 0; background: #fff;
-            border: 1px solid #dbe3ef; border-bottom: 0;
-            box-shadow: 0 -2px 0 rgba(15,23,42,0), 0 4px 12px rgba(15, 23, 42, .04);
+            min-height: calc(100vh - var(--gutter) - 112px); padding: 0 22px 0;
+            padding-top: 0;
+            border-radius: var(--radius) var(--radius) 0 0; background: var(--on-primary);
+            border: 1px solid var(--border); border-bottom: 0;
+            box-shadow: var(--shadow);
         }
+        .block-container { padding-top: 0 !important; padding-bottom: 0 !important; }
         [data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] { gap: .6rem; }
         .st-key-cardhead { position: sticky; top: 0; z-index: 5; margin: 0 -22px 14px !important; padding: 22px 22px 22px !important; min-height: 88px !important; box-sizing: border-box; }
         .st-key-cardhead > div { padding: 0 !important; margin: 0 !important; }
         .st-key-cardhead::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: calc(100% + 44px);
-                                   background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); border-radius: 20px 20px 0 0; }
+                                   background: var(--on-primary); border-bottom: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
         .st-key-cardhead [data-testid="stMarkdownContainer"] > div, .st-key-cardhead .card-head { margin: 0; }
         .st-key-cardhead [data-testid="stMarkdownContainer"] p { margin: 0; }
         .st-key-cardhead [data-testid="stVerticalBlock"] { gap: .45rem; }
-        .st-key-cardhead button { min-height: 32px; font-size: 12.5px; border-radius: 9px; }
+        .st-key-cardhead button { min-height: 32px; font-size: 12.5px; border-radius: var(--radius-sm); }
         .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         .msg { display: flex; align-items: flex-end; gap: 10px; margin: 2px 0; }
         .msg.me { flex-direction: row-reverse; }
         .av { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 50%;
-              color: #fff; font-size: 15px; font-weight: 800; background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-              box-shadow: 0 6px 14px rgba(37,99,235,.28); }
-        .av.user { background: #eff6ff; border: 1px solid #dbeafe; box-shadow: none; }
+              color: var(--on-primary); font-size: 15px; font-weight: 600; background: var(--primary);
+              box-shadow: var(--shadow); }
+        .av.user { background: var(--primary-soft); border: 1px solid var(--border); box-shadow: none; }
         .av.user svg { width: 18px; height: 18px; }
         .bubble { max-width: 82%; padding: 10px 14px 11px; border-radius: 16px; border-bottom-left-radius: 5px;
-                  background: #f1f5f9; border: 1px solid #e8eef6; color: var(--navy); font-size: 14.5px; line-height: 1.55; }
-        .msg.me .bubble { border-radius: 16px; border-bottom-right-radius: 5px; color: #fff; font-weight: 600; border: 0;
-                  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
-                  box-shadow: 0 8px 16px -4px rgba(37,99,235,.45), inset 0 1px 1px rgba(255,255,255,.3); }
+                  background: var(--panel); border: 1px solid var(--border); color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+        .msg.me .bubble { border-radius: 16px; border-bottom-right-radius: 5px; color: var(--on-primary); font-weight: 500; border: 0;
+                  background: var(--primary); box-shadow: var(--shadow); }
         .bubble .who { margin-bottom: 4px; }
         .bubble.wait { padding: 12px 14px; }
         .brand { display: flex; align-items: center; gap: 11px; }
-        .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px;
-                      background: var(--blue); box-shadow: 0 8px 20px rgba(37,99,235,.18); }
-        .brand-mark svg { width: 20px; height: 20px; }
-        .brand strong { display: block; color: var(--navy); font-size: 15px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
-        .brand small { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--slate);
-                       font-size: 10px; font-weight: 800; letter-spacing: .08em; }
-        .brand small i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px #dcfce7; }
+        .logo-mark { width:36px; height:36px; border-radius:10px;
+                     background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E") center / 20px 20px no-repeat; flex:none; }
+        .brand strong { display: block; color: var(--ink); font-family:var(--font-heading); font-size: 15px; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+        .brand small { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: var(--muted);
+                       font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+        .brand small i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
         .chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 7px;
-                border: 1px solid #dbeafe; border-radius: 999px; background: var(--soft);
-                color: #1e3a8a; font-size: 12px; font-weight: 700; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
-        .chip span { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #dbeafe; flex: 0 0 22px; }
+                border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
+                color: var(--ink); font-size: 12px; font-weight: 500; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+        .chip span { display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: var(--primary-soft); flex: 0 0 22px; }
         .chip svg { width: 12px; height: 12px; }
-        .intro { margin: 6px 0 2px; color: var(--slate); font-size: 14px; line-height: 1.6; }
+        .intro { margin: 6px 0 2px; color: var(--muted); font-size: 14px; line-height: 1.6; }
         .minutes { display: inline-flex; align-items: center; gap: 7px; margin: 2px 0 10px; padding: 6px 11px;
-                   border: 1px solid #dbeafe; border-radius: 999px; background: var(--soft);
-                   color: #3b628e; font-size: 11.5px; font-weight: 700; }
-        .minutes b { color: var(--navy); font-weight: 800; } .minutes svg { width: 13px; height: 13px; }
+                   border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
+                   color: var(--muted); font-size: 11.5px; font-weight: 500; }
+        .minutes b { color: var(--ink); font-weight: 600; } .minutes svg { width: 13px; height: 13px; }
         [data-testid="stMain"] p, [data-testid="stMain"] li, [data-testid="stMain"] label, [data-testid="stMain"] h1,
         [data-testid="stMain"] h2, [data-testid="stMain"] h3, [data-testid="stMain"] [data-testid="stWidgetLabel"],
-        [data-testid="stMain"] [data-testid="stMarkdownContainer"] { color: var(--navy); }
-        [data-testid="stMain"] h1 { font-size: 24px; font-weight: 800; letter-spacing: -.5px; padding: 0; }
-        [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stCaptionContainer"] p { color: var(--slate); }
+        [data-testid="stMain"] [data-testid="stMarkdownContainer"] { color: var(--ink); }
+        [data-testid="stMain"] h1 { font-size: 24px; font-weight: 600; letter-spacing: -.5px; padding: 0; }
+        [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stCaptionContainer"] p { color: var(--muted); }
         [data-testid="stHorizontalBlock"] { align-items: center; }
 
         [data-testid="stChatMessage"] { margin: 0; padding: 0; gap: 10px; background: transparent; border: 0; box-shadow: none; }
         [data-testid="stChatMessage"] img { width: 2.15rem; height: 2.15rem; border-radius: 50%; object-fit: cover;
-                                             border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line), 0 6px 14px rgba(15,23,42,.08); }
+                                             border: 2px solid var(--on-primary); box-shadow: var(--shadow); }
         [data-testid="stChatMessageContent"] { padding: 11px 15px; max-width: 86%; border-radius: 16px; border-top-left-radius: 5px;
-            background: #f1f5f9; border: 1px solid #e8eef6; }
-        [data-testid="stChatMessage"] p { color: var(--navy); font-size: 14.5px; line-height: 1.55; margin: 0; }
-        .who { display: block; margin: 0 0 3px; color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .09em; }
+            background: var(--panel); border: 1px solid var(--border); }
+        [data-testid="stChatMessage"] p { color: var(--ink); font-size: 14.5px; line-height: 1.55; margin: 0; }
+        .who { display: block; margin: 0 0 3px; color: var(--primary); font-size: 10px; font-weight: 600; letter-spacing: .09em; }
         [class*="st-key-umsg"] [data-testid="stChatMessage"] { flex-direction: row-reverse; }
         [class*="st-key-umsg"] [data-testid="stChatMessageContent"] { border-radius: 16px; border-bottom-right-radius: 5px;
-            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); border: 0;
-            box-shadow: 0 8px 16px -4px rgba(37,99,235,.45), inset 0 1px 1px rgba(255,255,255,.3); }
-        [class*="st-key-umsg"] [data-testid="stChatMessage"] p { color: #fff; font-weight: 600; }
+            background: var(--primary); border: 0; box-shadow: var(--shadow); }
+        [class*="st-key-umsg"] [data-testid="stChatMessage"] p { color: var(--on-primary); font-weight: 500; }
         .typing { display: inline-flex; align-items: center; gap: 4px; height: 20px; }
-        .typing i { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; animation: pulse 1.4s ease-in-out infinite; }
+        .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: pulse 1.4s ease-in-out infinite; }
         .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
         @keyframes pulse { 0%, 100% { opacity: .3; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
 
         [data-testid="stBottom"], [data-testid="stBottom"] > div { background: transparent; }
         [data-testid="stBottom"] { padding-bottom: var(--gutter); }
         [data-testid="stBottomBlockContainer"] { max-width: var(--card-w); margin: 0 auto; padding: 6px 18px 18px;
-            background: #fff; border: 1px solid #dbe3ef; border-top: 0; border-radius: 0 0 20px 20px;
-            box-shadow: 0 30px 60px -24px rgba(15,23,42,.22); }
-        [data-testid="stChatInput"] { border: 1px solid #cbd5e1; border-radius: 14px; background: var(--soft); box-shadow: none; }
-        [data-testid="stChatInput"]:focus-within { border-color: #93c5fd; background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
-        [data-testid="stChatInput"] textarea { color: var(--navy); background: transparent; }
-        [data-testid="stChatInput"] textarea::placeholder { color: #94a3b8; }
-        [data-testid="stChatInput"] button { color: #fff; background: var(--blue); border-radius: 10px; }
-        [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea { color: var(--navy); background: #fff; border-color: #cbd5e1; }
+            background: var(--on-primary); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: var(--shadow); }
+        [data-testid="stChatInput"] { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); box-shadow: none; }
+        [data-testid="stChatInput"]:focus-within { border-color: var(--primary); background: var(--on-primary); box-shadow: var(--ring); }
+        [data-testid="stChatInput"] textarea { color: var(--ink); background: transparent; }
+        [data-testid="stChatInput"] textarea::placeholder { color: var(--muted); }
+        [data-testid="stChatInput"] button { color: var(--on-primary); background: var(--primary); border-radius: var(--radius-sm); }
+        [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea { color: var(--ink); background: var(--on-primary); border-color: var(--border); }
 
-        [data-testid="stMain"] button { min-height: 38px; border-radius: 10px; border: 1px solid var(--line);
-            color: #1e293b; background: #fff; font-weight: 700; font-size: 13px;
-            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease, color .18s ease; }
-        [data-testid="stMain"] button:hover { border-color: #bfdbfe; box-shadow: 0 8px 18px rgba(15,23,42,.06); color: var(--blue-dark); transform: translateY(-1px); }
-        [data-testid="stMain"] button[kind="primary"] { border-color: var(--blue); color: #fff; background: var(--blue);
-            box-shadow: 0 8px 20px rgba(37,99,235,.18); }
-        [data-testid="stMain"] button[kind="primary"]:hover { border-color: var(--blue-dark); background: var(--blue-dark); color: #fff; }
-        [data-testid="stFileUploader"] section { border: 1px dashed #bfdbfe; border-radius: 12px; background: #fafdff; }
-        [data-testid="stMetric"], [data-testid="stExpander"] { border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-        [data-testid="stFileUploader"] section { border: 1px dashed #bfdbfe; border-radius: 14px; background: var(--soft); padding: 1rem; }
+        [data-testid="stMain"] button { min-height: 38px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+            color: var(--ink); background: var(--on-primary); font-weight: 500; font-size: 13px;
+            transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease), color var(--ease), background var(--ease); }
+        [data-testid="stMain"] button:hover { border-color: var(--primary); box-shadow: var(--shadow); color: var(--primary-hover); transform: translateY(-1px); }
+        [data-testid="stMain"] button[kind="primary"] { border-color: var(--primary); color: var(--on-primary); background: var(--primary); box-shadow: var(--shadow); }
+        [data-testid="stMain"] button[kind="primary"]:hover { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--on-primary); }
+        [data-testid="stFileUploader"] section { border: 1px dashed var(--border); border-radius: var(--radius); background: var(--panel); padding: 1rem; }
+        [data-testid="stMetric"], [data-testid="stExpander"] { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
         [data-testid="stFileUploader"] { margin-top: 18px; }
         .st-key-resume_continue { margin-top: 6px; }
         .st-key-choose { margin-top: 18px; }
         .st-key-choose [data-testid="stHorizontalBlock"] { gap: 16px; }
-        [data-testid="stFileUploader"] section * { color: var(--navy); }
-        [data-testid="stFileUploader"] section small, [data-testid="stFileUploader"] section span { color: var(--slate); }
-        [data-testid="stFileUploader"] section button { background: #fff; }
-        [data-testid="stMain"] [data-testid="stWidgetLabel"] p { font-weight: 700; font-size: 13px; }
-        [data-testid="stAlert"] { border: 1px solid #dbeafe; border-radius: 12px; background: var(--soft); color: var(--navy); }
-        [data-testid="stAlert"] * { color: var(--navy); }
-        [data-testid="stMetric"] { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
-        [data-testid="stMetricLabel"] p { color: var(--slate); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-        [data-testid="stMetricValue"] { color: var(--blue-dark); font-weight: 800; letter-spacing: -.5px; }
-        [data-testid="stExpander"], [data-testid="stExpander"] details { border: 1px solid var(--line) !important; border-radius: 14px; background: #fff; }
-        [data-testid="stExpander"] summary { padding: .7rem 1rem; font-weight: 700; }
-        [data-testid="stExpander"] summary:hover { color: var(--blue-dark); }
-        [data-testid="stMain"] h2, [data-testid="stMain"] h3 { font-size: 16px; font-weight: 800; letter-spacing: -.2px; margin-top: .4rem; padding: 0; }
-        [data-testid="stMain"] [data-testid="stTextArea"] textarea { border-radius: 12px; font-size: 14px; }
-        [data-testid="stMain"] [data-testid="stSpinner"] { color: var(--slate); }
-        [data-testid="stLinkButton"] a { border-radius: 10px; border: 1px solid var(--line); color: #1e293b; font-weight: 700; background: #fff; }
+        [data-testid="stFileUploader"] section * { color: var(--ink); }
+        [data-testid="stFileUploader"] section small, [data-testid="stFileUploader"] section span { color: var(--muted); }
+        [data-testid="stFileUploader"] section button { background: var(--on-primary); }
+        [data-testid="stMain"] [data-testid="stWidgetLabel"] p { font-weight: 500; font-size: 13px; }
+        [data-testid="stAlert"] { border: 1px solid var(--border); border-radius: var(--radius); background: var(--accent-soft); color: var(--accent-text); }
+        [data-testid="stAlert"] * { color: var(--accent-text); }
+        [data-testid="stMetric"] { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+        [data-testid="stMetricLabel"] p { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+        [data-testid="stMetricValue"] { color: var(--primary); font-weight: 600; letter-spacing: -.5px; }
+        [data-testid="stExpander"], [data-testid="stExpander"] details { border: 1px solid var(--border) !important; border-radius: var(--radius); background: var(--on-primary); }
+        [data-testid="stExpander"] summary { padding: .7rem 1rem; font-weight: 600; }
+        [data-testid="stExpander"] summary:hover { color: var(--primary); }
+        [data-testid="stMain"] h2, [data-testid="stMain"] h3 { font-size: 16px; font-weight: 600; letter-spacing: -.2px; margin-top: .4rem; padding: 0; }
+        [data-testid="stMain"] [data-testid="stTextArea"] textarea { border-radius: var(--radius-sm); font-size: 14px; }
+        [data-testid="stMain"] [data-testid="stSpinner"] { color: var(--muted); }
+        [data-testid="stLinkButton"] a { border-radius: var(--radius-sm); border: 1px solid var(--border); color: var(--ink); font-weight: 500; background: var(--on-primary); }
         .stHorizontalBlock [data-testid="stCaptionContainer"] { line-height: 1.45; }
         @media (max-width: 640px) {
             :root { --gutter: 0px; }
@@ -192,11 +181,12 @@ def apply_dashboard_styles():
             [data-testid="stBottomBlockContainer"] { padding-bottom: 14px; }
         }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+        """
     if st.session_state.get("step") in ("video", "text", "scorecard"):
-        st.markdown("<style>:root { --card-w: 960px; }</style>", unsafe_allow_html=True)
+        dashboard_styles = dashboard_styles.replace(
+            "--card-w:600px;", "--card-w:960px;"
+        )
+    st.html(dashboard_styles)
 
 
 def clear_session():
@@ -232,17 +222,11 @@ def show_topbar():
             f"""
             <div class="card-head">
                 <div class="brand">
-                    <span class="brand-mark">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M7.5 7.5h9v9h-9z" stroke="white" stroke-width="1.7"/>
-                            <path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
-                            <circle cx="12" cy="12" r="2" fill="white"/>
-                        </svg>
-                    </span>
-                    <span><strong>AI Interviewer</strong><small><i></i>PRIYA IS ONLINE</small></span>
+                    <div class="logo-mark" aria-hidden="true"></div>
+                    <span><strong>AI Interviewer</strong><small><i></i>DILLI IS ONLINE</small></span>
                 </div>
                 <div class="chip"><span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                         <circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span>{account_email or "Guest demo"}</div>
             </div>
             """,
@@ -262,22 +246,22 @@ def show_topbar():
 def show_hero():
     # Short intro line inside the card.
     st.markdown(
-        '<p class="intro">Practise a real interview with an AI video interviewer. It takes about 5 minutes.</p>',
+        '<p class="intro">Practice interviews at your own pace. Video mode lasts up to 3 minutes; text mode has no timer.</p>',
         unsafe_allow_html=True,
     )
 
 
 USER_ICON = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">'
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
     '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>'
 )
 
 
-def priya_html(body):
-    # One Priya bubble: monogram avatar, name line, then the message body.
+def dilli_html(body):
+    # One Dilli bubble: monogram avatar, name line, then the message body.
     return (
-        '<div class="msg ai"><div class="av">P</div><div class="bubble">'
-        '<span class="who">PRIYA · AI INTERVIEWER</span>' + body + "</div></div>"
+        '<div class="msg ai"><div class="av">D</div><div class="bubble">'
+        '<span class="who">DILLI · AI INTERVIEWER</span>' + body + "</div></div>"
     )
 
 
@@ -289,16 +273,16 @@ def user_html(text):
     )
 
 
-def show_priya_message(text, animate=True):
+def show_dilli_message(text, animate=True):
     # Show typing dots for a moment before a newly sent message.
     slot = st.empty()
     if animate:
         slot.markdown(
-            priya_html('<span class="typing"><i></i><i></i><i></i></span>'),
+            dilli_html('<span class="typing"><i></i><i></i><i></i></span>'),
             unsafe_allow_html=True,
         )
         time.sleep(1.4)
-    slot.markdown(priya_html(html.escape(text)), unsafe_allow_html=True)
+    slot.markdown(dilli_html(html.escape(text)), unsafe_allow_html=True)
 
 
 def check_free_minutes():
@@ -315,7 +299,7 @@ def show_minutes():
     shown = int(minutes) if isinstance(minutes, (int, float)) else "unknown"
     st.markdown(
         f"""
-        <div class="minutes"><svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div class="minutes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         Free avatar minutes left this month: <b>{shown}</b></div>
         """,
         unsafe_allow_html=True,
@@ -323,7 +307,7 @@ def show_minutes():
     if isinstance(minutes, (int, float)) and int(minutes) < 2:
         st.warning(
             "The free avatar minutes for this month are used up. "
-            "You can still practise in Text mode."
+            "You can still practice in Text mode."
         )
 
 
@@ -332,7 +316,7 @@ def show_chat():
     for message in st.session_state.chat:
         if message["who"] == "assistant":
             animate = message.pop("typing_pending", False)
-            show_priya_message(message["text"], animate=animate)
+            show_dilli_message(message["text"], animate=animate)
         elif message["who"] == "user":
             st.markdown(user_html(message["text"]), unsafe_allow_html=True)
         else:
@@ -348,7 +332,7 @@ def show_name_screen():
     submitted = st.chat_input("Type your name and press Enter")
     if submitted is not None:
         if not submitted.strip():
-            st.error("Please type your name so I know what to call you.")
+            st.warning("Please type your name so I know what to call you.")
             return
         st.session_state.name = clean_one_line(submitted, 40)
         st.session_state.chat.append({"who": "user", "text": st.session_state.name})
@@ -375,7 +359,7 @@ def show_role_screen():
     submitted = st.chat_input("Type the role, for example AI Engineer")
     if submitted is not None:
         if not submitted.strip():
-            st.error("Please type the role you are applying for.")
+            st.warning("Please type the role you are applying for.")
             return
         st.session_state.role = clean_one_line(submitted, 60)
         st.session_state.chat.append({"who": "user", "text": st.session_state.role})
@@ -405,13 +389,13 @@ def show_resume_screen():
                 resume_text = read_resume(uploaded)
             st.session_state.resume_text = resume_text
         except Exception as error:
-            st.error(str(error))
+            st.warning(str(error))
             return
         try:
             with st.spinner("Writing your interview questions..."):
                 questions = make_questions(st.session_state.role, resume_text)
         except Exception as error:
-            st.error(str(error))
+            st.warning(str(error))
             st.button("Try again", key="try_questions")
             return
         st.session_state.questions = questions
@@ -458,14 +442,14 @@ def show_choose_screen():
         if blocked:
             st.warning(
                 "The free avatar minutes for this month are used up. "
-                "You can still practise in Text mode."
+                "You can still practice in Text mode."
             )
     with right:
         text_clicked = st.button(
             "Use text mode",
             use_container_width=True,
         )
-        st.caption("Same 3 questions, but you type your answers.")
+        st.caption("Uses the 3 generated questions; you type your answers at your own pace.")
     if video_clicked:
         try:
             with st.spinner("Getting your video interviewer ready..."):
@@ -475,7 +459,7 @@ def show_choose_screen():
                     st.session_state.questions,
                 )
         except Exception as error:
-            st.error(str(error))
+            st.warning(str(error))
             return
         st.session_state.agent_id = agent_id
         st.session_state.mode = "video"
@@ -530,7 +514,7 @@ def show_text_screen():
         )
     if st.button("Submit my answers", type="primary"):
         if not any(answer.strip() for answer in answers):
-            st.error("Please answer at least one question before submitting.")
+            st.warning("Please answer at least one question before submitting.")
             return
         st.session_state.answers = [answer.strip() for answer in answers]
         st.session_state.step = "scoring"
@@ -556,7 +540,7 @@ def show_scoring_screen():
                 conversation = get_conversation_text(st.session_state.agent_id)
             st.session_state.conversation_text = conversation
         except Exception as error:
-            st.error(str(error))
+            st.warning(str(error))
             left, right = st.columns(2)
             with left:
                 if st.button("Try again"):
@@ -589,7 +573,7 @@ def show_scoring_screen():
                 conversation,
             )
     except Exception as error:
-        st.error(str(error))
+        st.warning(str(error))
         if st.button("Try again", key="try_scoring"):
             st.rerun()
         return

@@ -89,79 +89,117 @@ def authenticate_user(email, password):
 
 
 def _apply_auth_styles():
-    """Give the account screens the landing page's blue-and-white look."""
+    """Apply the shared green theme to the account screens."""
     st.markdown(
         """
         <style>
+        :root {
+            --bg:#F6FBF8; --panel:#E7F5EE; --border:#CFE3D8; --ink:#0F172A; --muted:#475569;
+            --on-primary:#FFFFFF; --primary:#047857; --primary-hover:#065F46; --primary-soft:#D9F0E4;
+            --accent:#F59E0B; --accent-soft:#FEF3C7; --accent-text:#B45309;
+            --radius:14px; --radius-sm:10px;
+            --shadow:0 1px 2px rgba(15,23,42,0.04),0 8px 24px rgba(15,23,42,0.06);
+            --ring:0 0 0 3px rgba(4,120,87,0.28);
+            --font-heading:'Plus Jakarta Sans',system-ui,sans-serif;
+            --font-body:'Inter',system-ui,sans-serif;
+        }
+        html, body, [class*="st-"], button, input {
+            font-family:var(--font-body);
+        }
         [data-testid="stAppViewContainer"] {
-            --text-color: #0f172a;
-            --background-color: #f8fbff;
-            --secondary-background-color: #fff;
-            background: linear-gradient(135deg, #f3f8ff 0%, #fff 58%, #f8fbff 100%);
-            color: #0f172a;
+            --text-color:var(--ink);
+            --background-color:var(--bg);
+            --secondary-background-color:var(--panel);
+            color:var(--ink);
+            background:var(--bg);
         }
         [data-testid="stMainBlockContainer"] {
             max-width: 1120px;
             padding-top: 2rem;
-            padding-bottom: 3rem;
+            padding-bottom: 0;
         }
+        .block-container { padding-bottom:0 !important; }
         [data-testid="stHeader"] { background: transparent; }
         [data-testid="stMain"] h1,
+        [data-testid="stMain"] h2,
         [data-testid="stMain"] label,
         [data-testid="stMain"] [data-testid="stWidgetLabel"] {
-            color: #0f172a;
+            color:var(--ink);
+            font-family:var(--font-heading);
+            font-weight:600;
         }
+        [data-testid="stMain"] h1 { font-size:1.9rem; }
         [data-testid="stMain"] [data-testid="stCaptionContainer"] {
-            color: #64748b;
+            color:var(--muted);
         }
         [data-testid="stForm"] {
             padding: 1.6rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 18px;
-            background: #fff;
-            box-shadow: 0 18px 48px rgba(15, 23, 42, .08);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:var(--on-primary);
+            box-shadow:var(--shadow);
         }
-        [data-testid="stForm"] input {
-            color: #0f172a;
-            background: #fff;
+        [data-testid="stForm"] [data-baseweb="input"] {
+            color:var(--ink);
+            background:var(--on-primary);
+            border:1px solid var(--border);
+        }
+        [data-testid="stForm"] [data-baseweb="input"]:focus-within {
+            border-color:var(--primary);
+            box-shadow:var(--ring);
+        }
+        [data-testid="stForm"] [data-baseweb="input"] input {
+            color:var(--ink);
+            background:transparent;
+        }
+        [data-testid="stForm"] [data-baseweb="input"] button {
+            color:var(--muted);
+            background:transparent !important;
+            border:0 !important;
+            box-shadow:none !important;
         }
         [data-testid="stForm"] button[kind="primary"],
         button[kind="primary"] {
-            background: #2563eb;
-            border-color: #2563eb;
+            color:var(--on-primary);
+            background:var(--primary);
+            border-color:var(--primary);
+        }
+        [data-testid="stForm"] button[kind="primary"]:hover,
+        button[kind="primary"]:hover {
+            color:var(--on-primary);
+            background:var(--primary-hover);
+            border-color:var(--primary-hover);
         }
         [data-testid="stMain"] button:not([kind="primary"]) {
-            color: #1e293b;
-            background: #fff;
-            border-color: #e2e8f0;
+            color:var(--ink);
+            background:var(--on-primary);
+            border-color:var(--border);
         }
         .auth-brand {
             display: flex;
             align-items: center;
             gap: 10px;
-            color: #0f172a;
+            color:var(--ink);
+            font-family:var(--font-heading);
             font-size: 1.15rem;
-            font-weight: 800;
+            font-weight: 600;
         }
-        .auth-brand-mark {
-            display: grid;
-            width: 36px;
-            height: 36px;
-            place-items: center;
-            border-radius: 10px;
-            background: #2563eb;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, .18);
+        .logo-mark {
+            width:36px;
+            height:36px;
+            border-radius:10px;
+            background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.9 20A9 9 0 1 0 4 16.1L2 22Z'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+            flex:none;
         }
-        .auth-brand-mark svg { width: 20px; height: 20px; }
         .auth-panel {
             min-height: 390px;
             padding: 2rem;
-            border: 1px solid #dbeafe;
-            border-radius: 20px;
-            background: linear-gradient(145deg, #eff6ff, #fff 72%);
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:var(--panel);
         }
-        .auth-panel h2 { color: #0f172a; font-size: 1.8rem; }
-        .auth-panel p, .auth-panel li { color: #475569; line-height: 1.7; }
+        .auth-panel h2 { color:var(--ink); font-family:var(--font-heading); font-size:1.8rem; font-weight:600; }
+        .auth-panel p, .auth-panel li { color:var(--muted); line-height:1.7; }
         .auth-panel ul { padding-left: 1.2rem; }
         @media (max-width: 700px) {
             [data-testid="stForm"] { padding: 1rem; }
@@ -184,14 +222,7 @@ def _show_auth_intro(is_signup):
     st.markdown(
         """
         <div class="auth-brand">
-            <span class="auth-brand-mark">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M7.5 7.5h9v9h-9z" stroke="white" stroke-width="1.7"/>
-                    <path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21"
-                          stroke="white" stroke-width="1.7" stroke-linecap="round"/>
-                    <circle cx="12" cy="12" r="2" fill="white"/>
-                </svg>
-            </span>
+            <div class="logo-mark" aria-hidden="true"></div>
             AI Interviewer
         </div>
         """,
