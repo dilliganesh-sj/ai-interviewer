@@ -123,6 +123,10 @@ def _apply_auth_styles():
         }
         .block-container { padding-bottom:0 !important; }
         [data-testid="stHeader"] { background: transparent; }
+        [data-testid="stToolbar"], [data-testid="stStatusWidget"],
+        [data-testid="stDecoration"], [data-testid="stAppDeployButton"] {
+            display:none !important;
+        }
         [data-testid="stMain"] h1,
         [data-testid="stMain"] h2,
         [data-testid="stMain"] label,
@@ -238,7 +242,7 @@ def _show_auth_intro(is_signup):
     st.markdown(
         """
         <div class="auth-brand">
-            <div class="logo-mark" aria-hidden="true"></div>
+            <div class="logo-mark" aria-hidden="true" title="AI Interviewer"></div>
             AI Interviewer
         </div>
         """,
@@ -295,7 +299,9 @@ def render_login():
         with st.form("login_form", enter_to_submit=False):
             email = st.text_input("Email address")
             password = st.text_input(
-                "Password", type="password"
+                "Password",
+                type="password",
+                help="Use the eye icon to show or hide your password.",
             )
             submitted = st.form_submit_button(
                 "Log in", type="primary", use_container_width=True
