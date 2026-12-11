@@ -243,14 +243,6 @@ def show_topbar():
                     st.rerun()
 
 
-def show_hero():
-    # Short intro line inside the card.
-    st.markdown(
-        '<p class="intro">Practice interviews at your own pace. Video mode lasts up to 3 minutes; text mode has no timer.</p>',
-        unsafe_allow_html=True,
-    )
-
-
 USER_ICON = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
     '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>'
@@ -325,7 +317,6 @@ def show_chat():
 
 def show_name_screen():
     # Collect the user's name and begin the interview.
-    show_hero()
     check_free_minutes()
     show_minutes()
     show_chat()
@@ -352,7 +343,6 @@ def show_name_screen():
 
 def show_role_screen():
     # Collect the role while keeping earlier chat messages visible.
-    show_hero()
     show_minutes()
     show_chat()
     st.caption("For example: AI Engineer, Software Developer")
@@ -376,7 +366,6 @@ def show_role_screen():
 
 def show_resume_screen():
     # Read the PDF and ask Groq to prepare three questions.
-    show_hero()
     show_minutes()
     show_chat()
     uploaded = st.file_uploader(

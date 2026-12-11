@@ -106,6 +106,9 @@ def _apply_auth_styles():
         html, body, [class*="st-"], button, input {
             font-family:var(--font-body);
         }
+        [data-testid="stIconMaterial"], span[class*="material-symbols"], .material-symbols-rounded {
+            font-family:"Material Symbols Rounded" !important;
+        }
         [data-testid="stAppViewContainer"] {
             --text-color:var(--ink);
             --background-color:var(--bg);
@@ -153,10 +156,22 @@ def _apply_auth_styles():
             background:transparent;
         }
         [data-testid="stForm"] [data-baseweb="input"] button {
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            min-width:40px;
+            min-height:40px;
+            padding:0 .6rem;
             color:var(--muted);
             background:transparent !important;
             border:0 !important;
             box-shadow:none !important;
+        }
+        [data-testid="stForm"] [data-baseweb="input"] button svg {
+            display:block;
+            width:18px;
+            height:18px;
+            color:var(--muted);
         }
         [data-testid="stForm"] button[kind="primary"],
         button[kind="primary"] {
@@ -193,6 +208,7 @@ def _apply_auth_styles():
         }
         .auth-panel {
             min-height: 390px;
+            margin-top:1.5rem;
             padding: 2rem;
             border:1px solid var(--border);
             border-radius:var(--radius);
@@ -203,7 +219,7 @@ def _apply_auth_styles():
         .auth-panel ul { padding-left: 1.2rem; }
         @media (max-width: 700px) {
             [data-testid="stForm"] { padding: 1rem; }
-            .auth-panel { min-height: auto; padding: 1.5rem; }
+            .auth-panel { min-height:auto; margin-top:1rem; padding:1.5rem; }
         }
         </style>
         """,
@@ -276,7 +292,7 @@ def render_login():
     with right:
         st.title("Welcome back")
         st.caption("Sign in to your AI Interviewer account.")
-        with st.form("login_form"):
+        with st.form("login_form", enter_to_submit=False):
             email = st.text_input("Email address")
             password = st.text_input(
                 "Password", type="password"
